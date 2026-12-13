@@ -1,7 +1,7 @@
 import type { AnalyzeSuccessResponse } from '../src/schemas/analysisResult.js';
 import { IncidentInputSchema } from '../src/schemas/incidentInput.js';
 import { mapToSafeError, SafeApiError } from '../src/server/errorMapper.js';
-import { analyzeWithGemini, DEFAULT_GEMINI_TIMEOUT_MS } from '../src/server/geminiService.js';
+import { analyzeWithGemini, resolveGeminiTimeoutMs } from '../src/server/geminiService.js';
 import { resolveGeminiModel } from '../src/server/modelConfig.js';
 import { analyzeRateLimiter, type SlidingWindowRateLimiter } from '../src/server/rateLimiter.js';
 
@@ -95,7 +95,7 @@ export async function handleAnalyzeRequest(
     const payload = await analyzeWithGemini(parsedInput.data, {
       apiKey,
       model,
-      timeoutMs: deps.timeoutMs ?? DEFAULT_GEMINI_TIMEOUT_MS,
+      timeoutMs: deps.timeoutMs ?? resolveGeminiTimeoutMs(env, config.maxDuration),
       fetchImpl: deps.fetchImpl,
     });
 

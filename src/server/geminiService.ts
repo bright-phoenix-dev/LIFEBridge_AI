@@ -5,9 +5,33 @@ import { resolveGeminiModel } from './modelConfig.js';
 import { sanitizeAndValidateOutput } from './outputSanitizer.js';
 import { buildUserTextBlock, GEMINI_RESPONSE_SCHEMA, SYSTEM_PROMPT } from './promptBuilder.js';
 
-/** Default timeout kept safely below a 25s serverless `maxDuration`. */
+/** Vercel serverless `maxDuration` in seconds for `/api/analyze`. */
+export const FUNCTION_MAX_DURATION_SEC = 25;
+
+/** Minimum headroom kept below `maxDuration` so 504 + fallback reach the client. */
+export const TIMEOUT_HEADROOM_MS = 4_000;
+
+/** Maximum safe Gemini timeout (at least 4s below `maxDuration`). */
+export const MAX_SAFE_GEMINI_TIMEOUT_MS = FUNCTION_MAX_DURATION_SEC * 1000 - TIMEOUT_HEADROOM_MS;
+
+/** Default timeout kept safely below a 25s serverless `maxDuration` (6s headroom). */
 export const DEFAULT_GEMINI_TIMEOUT_MS = 19_000;
 const MAX_OUTPUT_TOKENS = 1400;
+
+/** Resolves `GEMINI_TIMEOUT_MS` from env, capped at least 4s below `maxDuration`. */
+export function resolveGeminiTimeoutMs(
+  env: Record<string, string | undefined> = process.env,
+  maxDurationSec: number = FUNCTION_MAX_DURATION_SEC,
+): number {
+  const safeCeiling = Math.max(1_000, maxDurationSec * 1000 - TIMEOUT_HEADROOM_MS);
+  const raw = env.GEMINI_TIMEOUT_MS?.trim();
+  if (!raw) return Math.min(DEFAULT_GEMINI_TIMEOUT_MS, safeCeiling);
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return Math.min(DEFAULT_GEMINI_TIMEOUT_MS, safeCeiling);
+  }
+  return Math.min(Math.round(parsed), safeCeiling);
+}
 
 interface GeminiPart {
   text?: string;
@@ -130,7 +154,7 @@ export async function analyzeWithGemini(
 
   const model = options.model?.trim() || resolveGeminiModel();
   const controller = new AbortController();
-  const timeoutMs = options.timeoutMs ?? DEFAULT_GEMINI_TIMEOUT_MS;
+  const timeoutMs = options.timeoutMs ?? resolveGeminiTimeoutMs();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {

@@ -11,7 +11,7 @@ const PHONE_PATTERNS: RegExp[] = [
   /(?:\+91[\s.-]?|0)?[6-9]\d{4}[\s.-]?\d{5}\b/g,
   /\b1800[\s.-]?\d{3}[\s.-]?\d{3,4}\b/g,
   /(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,5}\)?[\s.-]?)\d{3,5}[\s.-]?\d{3,5}\b/g,
-  /\b(?:call|dial|ring|helpline|number|phone|contact)\s*[:#-]?\s*\d{3,6}\b/gi,
+  /\b(?:call|dial|ring|helpline|number|phone|contact)\s*[:#-]?\s*(?!112\b)\d{3,6}\b/gi,
 ];
 
 const INJECTION_MARKERS: RegExp[] = [/<\/?user_report>/gi, /\bSYSTEM\s+OVERRIDE\b/gi];

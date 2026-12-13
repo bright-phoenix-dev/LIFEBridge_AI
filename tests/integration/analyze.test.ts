@@ -224,8 +224,7 @@ describe('POST /api/analyze (mocked Gemini)', () => {
     await handleAnalyzeRequest({ method: 'POST', headers: {}, body: VALID_INPUT }, mock.res, {
       fetchImpl: fetchMock,
       rateLimiter: limiter,
-      env,
-      timeoutMs: 20,
+      env: { ...env, GEMINI_TIMEOUT_MS: '20' },
     });
 
     expect(mock.getStatus()).toBe(504);

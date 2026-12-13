@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { IncidentInput } from '../../src/schemas/incidentInput.js';
-import { analyzeWithGemini, buildGenerationConfig } from '../../src/server/geminiService.js';
+import {
+  analyzeWithGemini,
+  buildGenerationConfig,
+  DEFAULT_GEMINI_TIMEOUT_MS,
+  FUNCTION_MAX_DURATION_SEC,
+  resolveGeminiTimeoutMs,
+  TIMEOUT_HEADROOM_MS,
+} from '../../src/server/geminiService.js';
 import { DEFAULT_GEMINI_MODEL, resolveGeminiModel } from '../../src/server/modelConfig.js';
 
 const SAMPLE_INPUT: IncidentInput = {
@@ -119,5 +126,18 @@ describe('modelConfig & geminiService thinkingConfig branches', () => {
 
     expect(getSentBody().generationConfig).toBeDefined();
     expect('thinkingConfig' in (getSentBody().generationConfig ?? {})).toBe(false);
+  });
+
+  it('keeps default timeout >= 4s below maxDuration and clamps GEMINI_TIMEOUT_MS', () => {
+    const maxMs = FUNCTION_MAX_DURATION_SEC * 1000;
+    expect(DEFAULT_GEMINI_TIMEOUT_MS).toBeLessThanOrEqual(maxMs - TIMEOUT_HEADROOM_MS);
+    expect(resolveGeminiTimeoutMs({})).toBe(DEFAULT_GEMINI_TIMEOUT_MS);
+    expect(resolveGeminiTimeoutMs({ GEMINI_TIMEOUT_MS: '15000' })).toBe(15_000);
+    expect(resolveGeminiTimeoutMs({ GEMINI_TIMEOUT_MS: '24000' })).toBe(
+      maxMs - TIMEOUT_HEADROOM_MS,
+    );
+    expect(resolveGeminiTimeoutMs({ GEMINI_TIMEOUT_MS: 'not-a-number' })).toBe(
+      DEFAULT_GEMINI_TIMEOUT_MS,
+    );
   });
 });
