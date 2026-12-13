@@ -9,9 +9,12 @@ import {
   type ProcessedImage,
   type RecordedAudio,
 } from '../schemas/incidentInput.js';
+import { LocationFieldset } from './LocationFieldset.js';
+import { PhotoUploadField } from './PhotoUploadField.js';
 import { VoiceRecorder } from './VoiceRecorder.js';
 
-interface SmartInputFormProps {
+/** Props for `SmartInputForm`. */
+export interface SmartInputFormProps {
   onSubmitReport: (input: IncidentInput) => void | Promise<void>;
   isSubmitting?: boolean;
 }
@@ -50,11 +53,7 @@ export function SmartInputForm({ onSubmitReport, isSubmitting = false }: SmartIn
       }
       setImages((prev) => [...prev, ...processed]);
     } catch (err) {
-      if (err instanceof ImageProcessError) {
-        setError(t.errors[err.code]);
-      } else {
-        setError(t.errors.imageUnreadable);
-      }
+      setError(err instanceof ImageProcessError ? t.errors[err.code] : t.errors.imageUnreadable);
     } finally {
       setProcessingPhotos(false);
     }
@@ -140,85 +139,23 @@ export function SmartInputForm({ onSubmitReport, isSubmitting = false }: SmartIn
           <span className="char-count">{formatMessage(t.textCount, { count: text.length })}</span>
         </div>
 
-        <div className="field-group">
-          <label htmlFor="incident-photos" className="field-label">
-            {t.photosLabel}
-          </label>
-          <input
-            id="incident-photos"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            disabled={processingPhotos || images.length >= MAX_IMAGES}
-            onChange={handleImageSelect}
-          />
-          {processingPhotos && (
-            <p className="status-text" aria-live="polite">
-              {t.processingPhotos}
-            </p>
-          )}
-          {images.length > 0 && (
-            <ul className="photo-list">
-              {images.map((img, idx) => (
-                <li key={img.id} className="photo-item">
-                  <img
-                    src={`data:image/jpeg;base64,${img.dataBase64}`}
-                    alt={`Uploaded preview ${idx + 1}`}
-                    width={64}
-                    height={64}
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => setImages((prev) => prev.filter((item) => item.id !== img.id))}
-                  >
-                    {formatMessage(t.removePhoto, { index: idx + 1 })}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <PhotoUploadField
+          images={images}
+          processingPhotos={processingPhotos}
+          onSelect={handleImageSelect}
+          onRemove={(id) => setImages((prev) => prev.filter((item) => item.id !== id))}
+        />
 
         <VoiceRecorder value={audio} onChange={setAudio} />
 
-        <fieldset className="field-group">
-          <legend className="field-label">{t.locationHeading}</legend>
-          <label htmlFor="place-name" className="sr-only">
-            {t.locationInputLabel}
-          </label>
-          <input
-            id="place-name"
-            type="text"
-            maxLength={120}
-            value={placeName}
-            onChange={(e) => setPlaceName(e.target.value)}
-            placeholder={t.locationPlaceholder}
-          />
-          <div className="action-row">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={loadingLoc}
-              onClick={handleCoarseLocation}
-            >
-              {loadingLoc ? t.gettingLocation : t.useCoarseLocation}
-            </button>
-            {coords && (
-              <button type="button" className="btn btn-ghost" onClick={() => setCoords(undefined)}>
-                {t.clearLocation}
-              </button>
-            )}
-          </div>
-          {coords && (
-            <p className="status-text" aria-live="polite">
-              {formatMessage(t.coarseCoordsLabel, {
-                lat: coords.lat.toFixed(2),
-                lng: coords.lng.toFixed(2),
-              })}
-            </p>
-          )}
-        </fieldset>
+        <LocationFieldset
+          placeName={placeName}
+          onPlaceNameChange={setPlaceName}
+          coords={coords}
+          loadingLoc={loadingLoc}
+          onRequestCoarseLocation={handleCoarseLocation}
+          onClearCoords={() => setCoords(undefined)}
+        />
 
         <aside className="privacy-box" aria-label={t.privacyTitle}>
           <h3>{t.privacyTitle}</h3>

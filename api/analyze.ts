@@ -23,12 +23,14 @@ export interface HandlerRequest {
   body: unknown;
 }
 
+/** Minimal HTTP response contract compatible with Vercel/Node handlers. */
 export interface HandlerResponse {
   status: (code: number) => HandlerResponse;
   setHeader: (name: string, value: string) => void;
   json: (payload: unknown) => void;
 }
 
+/** Injectable runtime dependencies for `/api/analyze` unit and integration tests. */
 export interface HandlerDependencies {
   fetchImpl?: typeof fetch;
   rateLimiter?: SlidingWindowRateLimiter;

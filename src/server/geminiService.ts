@@ -42,6 +42,7 @@ interface GeminiCandidateResponse {
   }>;
 }
 
+/** Options for calling the Gemini `generateContent` endpoint. */
 export interface GeminiCallOptions {
   apiKey: string;
   model?: string;

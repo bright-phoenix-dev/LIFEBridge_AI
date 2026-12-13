@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/index.js';
 import type { AnalyzeSuccessResponse } from '../schemas/analysisResult.js';
 import { ActionPlanChecklist } from './ActionPlanChecklist.js';
+import { FollowUpForm } from './FollowUpForm.js';
 import { ResourceList } from './ResourceList.js';
 
-interface AnalysisResultsViewProps {
+/** Props for `AnalysisResultsView`. */
+export interface AnalysisResultsViewProps {
   result: AnalyzeSuccessResponse;
   placeName?: string;
   checkedActions: readonly string[];
@@ -74,7 +76,6 @@ export function AnalysisResultsView({
   const { language } = useI18n();
   const c = COPY[language];
   const headingRef = useRef<HTMLHeadingElement | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -84,25 +85,13 @@ export function AnalysisResultsView({
   const urgencyInfo = URGENCY_META[analysis.urgency.level];
   const showCall112 = analysis.urgency.level === 'critical' || analysis.urgency.level === 'high';
 
-  const handleFollowUpSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (hasUsedFollowUp || isReRunning) return;
-    const nonEmpty: Record<string, string> = {};
-    for (const q of analysis.followUpQuestions) {
-      const val = answers[q]?.trim();
-      if (val) nonEmpty[q] = val;
-    }
-    if (Object.keys(nonEmpty).length === 0) return;
-    await onSubmitFollowUp(nonEmpty);
-  };
-
   return (
     <div className="results-flow">
       <h2 ref={headingRef} tabIndex={-1} className="results-heading">
         {c.resultsHeading}
       </h2>
 
-      {/* 1. Always-visible Call 112 CTA (urgent alert for critical/high, calm strip otherwise) + verify note */}
+      {/* 1. Always-visible Call 112 CTA + verify note */}
       <section
         className={showCall112 ? 'call-112-banner' : 'emergency-strip'}
         role={showCall112 ? 'alert' : undefined}
@@ -178,41 +167,16 @@ export function AnalysisResultsView({
           ))}
         </ul>
 
-        {analysis.followUpQuestions.length > 0 && (
-          <form onSubmit={handleFollowUpSubmit} className="followup-form">
-            <h4>{c.followUps}</h4>
-            {analysis.followUpQuestions.map((question, idx) => {
-              const id = `fq-${idx}`;
-              return (
-                <div key={id} className="field-group">
-                  <label htmlFor={id} className="field-label">
-                    {question}
-                  </label>
-                  <input
-                    id={id}
-                    type="text"
-                    maxLength={240}
-                    disabled={hasUsedFollowUp || isReRunning}
-                    value={answers[question] ?? ''}
-                    onChange={(e) =>
-                      setAnswers((prev) => ({ ...prev, [question]: e.target.value }))
-                    }
-                    placeholder={c.followUpPlaceholder}
-                  />
-                </div>
-              );
-            })}
-            {hasUsedFollowUp ? (
-              <p className="status-text" aria-live="polite">
-                {c.reRunUsed}
-              </p>
-            ) : (
-              <button type="submit" className="btn btn-secondary" disabled={isReRunning}>
-                {c.reRunBtn}
-              </button>
-            )}
-          </form>
-        )}
+        <FollowUpForm
+          questions={analysis.followUpQuestions}
+          heading={c.followUps}
+          placeholder={c.followUpPlaceholder}
+          submitLabel={c.reRunBtn}
+          usedLabel={c.reRunUsed}
+          hasUsedFollowUp={hasUsedFollowUp}
+          isReRunning={isReRunning}
+          onSubmitFollowUp={onSubmitFollowUp}
+        />
       </section>
 
       {/* 8. Step-by-step action plan with tick-off checklist */}

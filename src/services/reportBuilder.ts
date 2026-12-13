@@ -2,6 +2,7 @@ import type { ActionPlan, IncidentAnalysis } from '../schemas/analysisResult.js'
 import type { IncidentInput, Language } from '../schemas/incidentInput.js';
 import { IncidentReportSchema, type IncidentReport } from '../schemas/incidentReport.js';
 
+/** Arguments required to assemble a validated `IncidentReport`. */
 export interface BuildReportArgs {
   input: IncidentInput;
   analysis: IncidentAnalysis;

@@ -18,9 +18,9 @@ const SavedReportsList = lazy(() =>
   import('./components/SavedReportsList.js').then((m) => ({ default: m.SavedReportsList })),
 );
 
-const GUIDE_TOGGLE_LABEL = {
-  en: { open: 'Offline / Quick Guide (No AI)', close: 'Hide Offline Quick Guide' },
-  hi: { open: 'ऑफ़लाइन त्वरित गाइड (बिना AI)', close: 'ऑफ़लाइन गाइड बंद करें' },
+const GUIDE_TOGGLE = {
+  en: ['Offline / Quick Guide (No AI)', 'Hide Offline Quick Guide'],
+  hi: ['ऑफ़लाइन त्वरित गाइड (बिना AI)', 'ऑफ़लाइन गाइड बंद करें'],
 } as const;
 
 function SahayakShell() {
@@ -131,9 +131,7 @@ function SahayakShell() {
           aria-expanded={showOfflineGuide}
           onClick={() => setManualOfflineOpen((prev) => !prev)}
         >
-          {showOfflineGuide
-            ? GUIDE_TOGGLE_LABEL[language].close
-            : GUIDE_TOGGLE_LABEL[language].open}
+          {showOfflineGuide ? GUIDE_TOGGLE[language][1] : GUIDE_TOGGLE[language][0]}
         </button>
       </nav>
 
