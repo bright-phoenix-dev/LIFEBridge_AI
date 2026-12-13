@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildIncidentReport, formatReportPlainText } from '../../src/services/reportBuilder.js';
 import {
   deleteAllDeviceData,
@@ -75,5 +75,98 @@ describe('reportBuilder & local storage', () => {
     await deleteAllDeviceData();
     const afterDelete = await listLocalReports();
     expect(afterDelete).toHaveLength(0);
+  });
+
+  it('persists, lists newest-first, and clears via IndexedDB when available', async () => {
+    const store = new Map<string, unknown>();
+    const fakeIdb = {
+      open: () => {
+        const req: {
+          result: unknown;
+          onupgradeneeded: (() => void) | null;
+          onsuccess: (() => void) | null;
+          onerror: (() => void) | null;
+          error: null;
+        } = {
+          result: {
+            objectStoreNames: { contains: () => false },
+            createObjectStore: vi.fn(),
+            close: vi.fn(),
+            transaction: () => {
+              const tx: {
+                oncomplete: (() => void) | null;
+                onerror: (() => void) | null;
+                objectStore: () => unknown;
+              } = {
+                oncomplete: null,
+                onerror: null,
+                objectStore: () => ({
+                  put: (val: { id: string }) => {
+                    store.set(val.id, val);
+                    queueMicrotask(() => tx.oncomplete?.());
+                  },
+                  getAll: () => {
+                    const getReq: {
+                      result: unknown[];
+                      onsuccess: (() => void) | null;
+                      onerror: null;
+                    } = {
+                      result: [...store.values(), { invalid: true }],
+                      onsuccess: null,
+                      onerror: null,
+                    };
+                    queueMicrotask(() => getReq.onsuccess?.());
+                    return getReq;
+                  },
+                  clear: () => {
+                    store.clear();
+                    queueMicrotask(() => tx.oncomplete?.());
+                  },
+                }),
+              };
+              return tx;
+            },
+          },
+          onupgradeneeded: null,
+          onsuccess: null,
+          onerror: null,
+          error: null,
+        };
+        queueMicrotask(() => {
+          req.onupgradeneeded?.();
+          req.onsuccess?.();
+        });
+        return req;
+      },
+    };
+
+    vi.stubGlobal('indexedDB', fakeIdb);
+    const r1 = buildIncidentReport({
+      input: SAMPLE_INPUT,
+      analysis: SAMPLE_ANALYSIS,
+      actionPlan: SAMPLE_PLAN,
+      actionsTaken: [],
+      resourcesContacted: [],
+      language: 'en',
+      now: new Date('2026-12-13T01:00:00.000Z'),
+    });
+    const r2 = buildIncidentReport({
+      input: SAMPLE_INPUT,
+      analysis: SAMPLE_ANALYSIS,
+      actionPlan: SAMPLE_PLAN,
+      actionsTaken: [],
+      resourcesContacted: [],
+      language: 'hi',
+      now: new Date('2026-12-13T02:00:00.000Z'),
+    });
+
+    await saveLocalReport(r1);
+    await saveLocalReport(r2);
+    const listed = await listLocalReports();
+    expect(listed.map((r) => r.id)).toEqual([r2.id, r1.id]);
+
+    await deleteAllDeviceData();
+    expect(await listLocalReports()).toHaveLength(0);
+    vi.unstubAllGlobals();
   });
 });

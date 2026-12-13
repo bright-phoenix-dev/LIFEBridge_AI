@@ -76,5 +76,18 @@ describe('ResourceList', () => {
 
     expect(screen.getByText('Society Security Gate')).toBeInTheDocument();
     expect(screen.getByText(/added by you, unverified/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^remove$/i }));
+    expect(screen.queryByText('Society Security Gate')).not.toBeInTheDocument();
+  });
+
+  it('recovers gracefully when localStorage contains corrupt JSON', () => {
+    window.localStorage.setItem('sahayak_local_contacts_v1', '{bad-json');
+    render(
+      <I18nProvider>
+        <ResourceList category="flood" />
+      </I18nProvider>,
+    );
+    expect(screen.queryByText(/added by you, unverified/i)).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleAnalyzeRequest, type HandlerResponse } from '../../api/analyze.js';
+import handler, { handleAnalyzeRequest, type HandlerResponse } from '../../api/analyze.js';
 import type { IncidentInput } from '../../src/schemas/incidentInput.js';
 import { DEFAULT_GEMINI_MODEL } from '../../src/server/modelConfig.js';
 import { SlidingWindowRateLimiter } from '../../src/server/rateLimiter.js';
@@ -288,5 +288,34 @@ describe('POST /api/analyze (mocked Gemini)', () => {
     expect(data.analysis.category).toBe('non_emergency');
     expect(data.analysis.urgency.level).toBe('low');
     expect(data.actionPlan.immediateActions[0]).not.toContain('Call 112 now');
+  });
+
+  it('returns 405 with Allow: POST for non-POST requests and invokes default handler', async () => {
+    const getMock = createMockRes();
+    await handler({ method: 'GET', headers: {}, body: null }, getMock.res);
+    expect(getMock.getStatus()).toBe(405);
+    expect(getMock.getHeaders()['Allow']).toBe('POST');
+  });
+
+  it('returns 429 with Retry-After header when rate limiter blocks', async () => {
+    const strictLimiter = new SlidingWindowRateLimiter({ maxPerIp: 1, maxGlobal: 5 });
+    const fetchMock = vi.fn().mockResolvedValue(makeGeminiOkResponse(VALID_PAYLOAD));
+
+    const first = createMockRes();
+    await handleAnalyzeRequest(
+      { method: 'POST', headers: { 'x-forwarded-for': '9.9.9.9' }, body: VALID_INPUT },
+      first.res,
+      { fetchImpl: fetchMock, rateLimiter: strictLimiter, env },
+    );
+    expect(first.getStatus()).toBe(200);
+
+    const second = createMockRes();
+    await handleAnalyzeRequest(
+      { method: 'POST', headers: { 'x-forwarded-for': '9.9.9.9' }, body: VALID_INPUT },
+      second.res,
+      { fetchImpl: fetchMock, rateLimiter: strictLimiter, env },
+    );
+    expect(second.getStatus()).toBe(429);
+    expect(Number(second.getHeaders()['Retry-After'])).toBeGreaterThanOrEqual(1);
   });
 });

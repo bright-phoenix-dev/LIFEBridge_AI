@@ -91,4 +91,27 @@ describe('AnalysisClient', () => {
     expect(r1).toEqual(r2);
     expect(r3).toEqual(r1);
   });
+
+  it('infers fallback categories across keywords, handles network failure, and clears cache', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('network down'));
+    const client = new AnalysisClient({ fetchImpl: fetchMock });
+
+    const cases: Array<[string, string]> = [
+      ['Flood water entering street', 'flood'],
+      ['Road accident near highway', 'accident'],
+      ['Child missing since 5pm', 'missing_person'],
+      ['Severe chest pain and bleeding', 'medical'],
+      ['Food and ration shortage', 'food_shortage'],
+      ['Suspicious disturbance outside', 'public_safety'],
+    ];
+
+    for (const [text, expectedCategory] of cases) {
+      const res = await client.analyze({ ...SAMPLE_INPUT, text }, 5000);
+      expect(res.kind).toBe('fallback');
+      if (res.kind === 'fallback') expect(res.suggestedCategory).toBe(expectedCategory);
+    }
+
+    client.clearCache();
+    expect(fetchMock).toHaveBeenCalledTimes(cases.length);
+  });
 });

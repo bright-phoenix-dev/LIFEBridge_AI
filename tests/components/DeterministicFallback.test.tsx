@@ -46,6 +46,10 @@ describe('DeterministicFallback & 7 curated guides', () => {
       fireEvent.click(screen.getByRole('button', { name: /^fire$/i }));
       expect(screen.getByText(/leave via stairs immediately/i)).toBeInTheDocument();
 
+      const firstStep = screen.getByRole('checkbox', { name: /call 112 now/i });
+      fireEvent.click(firstStep);
+      expect(firstStep).toBeChecked();
+
       expect(await axe(view.container)).toHaveNoViolations();
       view.unmount();
     }

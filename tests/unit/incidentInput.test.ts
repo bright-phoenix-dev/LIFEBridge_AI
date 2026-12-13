@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detectResponseLanguage } from '../../src/i18n/index.js';
-import { roundToCoarseCoords } from '../../src/pipeline/locationUtils.js';
+import { requestCoarseLocation, roundToCoarseCoords } from '../../src/pipeline/locationUtils.js';
 import { IncidentInputSchema } from '../../src/schemas/incidentInput.js';
 
 describe('IncidentInputSchema & language detection', () => {
@@ -70,6 +70,40 @@ describe('IncidentInputSchema & language detection', () => {
     expect(roundToCoarseCoords(22.307159, 73.181219)).toEqual({
       lat: 22.31,
       lng: 73.18,
+    });
+  });
+
+  describe('requestCoarseLocation', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('resolves rounded 2-decimal coordinates when geolocation succeeds', async () => {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (
+            ok: (pos: { coords: { latitude: number; longitude: number } }) => void,
+          ) => ok({ coords: { latitude: 22.307159, longitude: 73.181219 } }),
+        },
+      });
+      await expect(requestCoarseLocation()).resolves.toEqual({ lat: 22.31, lng: 73.18 });
+    });
+
+    it('rejects with locationDenied on error and locationUnsupported when missing', async () => {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (_ok: unknown, err: () => void) => err(),
+        },
+      });
+      await expect(requestCoarseLocation()).rejects.toThrow('locationDenied');
+
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: undefined,
+      });
+      await expect(requestCoarseLocation()).rejects.toThrow('locationUnsupported');
     });
   });
 });
