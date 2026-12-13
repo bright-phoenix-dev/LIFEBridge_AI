@@ -1,5 +1,5 @@
-import { RESOURCE_DIRECTORY, type ResourceEntry } from '../data/resources';
-import type { IncidentCategory, ResourceType } from '../schemas/analysisResult';
+import { RESOURCE_DIRECTORY, type ResourceEntry } from '../data/resources.js';
+import type { IncidentCategory, ResourceType } from '../schemas/analysisResult.js';
 
 /** Maps every incident category to curated resource types. */
 export const CATEGORY_TO_RESOURCE_TYPES: Record<IncidentCategory, readonly ResourceType[]> = {

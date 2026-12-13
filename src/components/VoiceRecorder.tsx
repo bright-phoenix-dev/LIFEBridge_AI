@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatMessage, useI18n } from '../i18n';
-import { blobToRecordedAudio, pickAudioMimeType } from '../pipeline/audioUtils';
-import { MAX_AUDIO_SECONDS, type RecordedAudio } from '../schemas/incidentInput';
+import { formatMessage, useI18n } from '../i18n/index.js';
+import { blobToRecordedAudio, pickAudioMimeType } from '../pipeline/audioUtils.js';
+import { MAX_AUDIO_SECONDS, type RecordedAudio } from '../schemas/incidentInput.js';
 
 interface VoiceRecorderProps {
   value: RecordedAudio | undefined;

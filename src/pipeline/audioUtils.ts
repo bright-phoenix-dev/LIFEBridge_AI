@@ -1,4 +1,4 @@
-import { MAX_AUDIO_BASE64_LENGTH, type RecordedAudio } from '../schemas/incidentInput';
+import { MAX_AUDIO_BASE64_LENGTH, type RecordedAudio } from '../schemas/incidentInput.js';
 
 type SupportedAudioMime = RecordedAudio['mimeType'];
 

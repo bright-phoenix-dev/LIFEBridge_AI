@@ -1,8 +1,9 @@
-import type { IncidentInput } from '../schemas/incidentInput';
-import type { GeminiAnalysisPayload } from '../schemas/analysisResult';
-import { SafeApiError } from './errorMapper';
-import { sanitizeAndValidateOutput } from './outputSanitizer';
-import { buildUserTextBlock, GEMINI_RESPONSE_SCHEMA, SYSTEM_PROMPT } from './promptBuilder';
+import type { GeminiAnalysisPayload } from '../schemas/analysisResult.js';
+import type { IncidentInput } from '../schemas/incidentInput.js';
+import { SafeApiError } from './errorMapper.js';
+import { resolveGeminiModel } from './modelConfig.js';
+import { sanitizeAndValidateOutput } from './outputSanitizer.js';
+import { buildUserTextBlock, GEMINI_RESPONSE_SCHEMA, SYSTEM_PROMPT } from './promptBuilder.js';
 
 /** Default timeout kept safely below a 25s serverless `maxDuration`. */
 export const DEFAULT_GEMINI_TIMEOUT_MS = 19_000;
@@ -22,7 +23,7 @@ interface GeminiCandidateResponse {
 
 export interface GeminiCallOptions {
   apiKey: string;
-  model: string;
+  model?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }
@@ -43,15 +44,27 @@ function buildMultimodalParts(input: IncidentInput): GeminiPart[] {
   return parts;
 }
 
-function buildGenerationConfig(model: string): Record<string, unknown> {
+function buildThinkingConfig(model: string): Record<string, unknown> | undefined {
+  if (/^gemini-3(?:\.|[-_]|$)/i.test(model)) {
+    return { thinkingLevel: 'minimal' };
+  }
+  if (/^gemini-2\.5(?:[-_]|$)/i.test(model)) {
+    return { thinkingBudget: 0 };
+  }
+  return undefined;
+}
+
+/** Builds Gemini `generationConfig`, setting family-specific thinking options. */
+export function buildGenerationConfig(model: string): Record<string, unknown> {
   const base: Record<string, unknown> = {
     responseMimeType: 'application/json',
     responseSchema: GEMINI_RESPONSE_SCHEMA,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     temperature: 0.2,
   };
-  if (/gemini-2\.5/i.test(model)) {
-    base.thinkingConfig = { thinkingBudget: 0 };
+  const thinkingConfig = buildThinkingConfig(model);
+  if (thinkingConfig) {
+    base.thinkingConfig = thinkingConfig;
   }
   return base;
 }
@@ -65,12 +78,13 @@ function mapHttpStatus(status: number): SafeApiError {
 
 async function invokeGeminiOnce(
   input: IncidentInput,
+  model: string,
   options: GeminiCallOptions,
   signal: AbortSignal,
 ): Promise<string> {
   const fetcher = options.fetchImpl ?? fetch;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    options.model,
+    model,
   )}:generateContent`;
 
   const response = await fetcher(endpoint, {
@@ -83,7 +97,7 @@ async function invokeGeminiOnce(
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
       contents: [{ role: 'user', parts: buildMultimodalParts(input) }],
-      generationConfig: buildGenerationConfig(options.model),
+      generationConfig: buildGenerationConfig(model),
     }),
   });
 
@@ -114,13 +128,14 @@ export async function analyzeWithGemini(
     throw new SafeApiError(401, 'UNAUTHORIZED');
   }
 
+  const model = options.model?.trim() || resolveGeminiModel();
   const controller = new AbortController();
   const timeoutMs = options.timeoutMs ?? DEFAULT_GEMINI_TIMEOUT_MS;
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const rawText = await invokeGeminiOnce(input, options, controller.signal);
+      const rawText = await invokeGeminiOnce(input, model, options, controller.signal);
       try {
         const parsed: unknown = JSON.parse(rawText);
         return sanitizeAndValidateOutput(parsed);

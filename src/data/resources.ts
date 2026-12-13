@@ -1,5 +1,5 @@
-import type { Language } from '../schemas/incidentInput';
-import type { ResourceType } from '../schemas/analysisResult';
+import type { Language } from '../schemas/incidentInput.js';
+import type { ResourceType } from '../schemas/analysisResult.js';
 
 /** Bilingual plain-language copy for directory cards. */
 export interface LocalizedText {

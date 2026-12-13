@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ResourceList } from '../../src/components/ResourceList';
-import { RESOURCE_DIRECTORY } from '../../src/data/resources';
-import { I18nProvider } from '../../src/i18n';
-import type { ResourceType } from '../../src/schemas/analysisResult';
+import { ResourceList } from '../../src/components/ResourceList.js';
+import { RESOURCE_DIRECTORY } from '../../src/data/resources.js';
+import { I18nProvider } from '../../src/i18n/index.js';
+import type { ResourceType } from '../../src/schemas/analysisResult.js';
 
 describe('ResourceList', () => {
   beforeEach(() => {

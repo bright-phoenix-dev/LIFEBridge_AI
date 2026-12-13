@@ -1,4 +1,4 @@
-import { IncidentReportSchema, type IncidentReport } from '../schemas/incidentReport';
+import { IncidentReportSchema, type IncidentReport } from '../schemas/incidentReport.js';
 
 const DB_NAME = 'sahayak_local_db';
 const DB_VERSION = 1;

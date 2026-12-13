@@ -3,7 +3,7 @@ import {
   computeTargetDimensions,
   ImageProcessError,
   processImageFile,
-} from '../../src/pipeline/imageProcessor';
+} from '../../src/pipeline/imageProcessor.js';
 
 describe('imageProcessor', () => {
   const revokeSpy = vi.fn();

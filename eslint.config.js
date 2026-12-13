@@ -6,7 +6,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'coverage', 'node_modules', '.vercel', 'test-results', 'playwright-report'],
+    ignores: [
+      'dist',
+      'coverage',
+      'node_modules',
+      '.vercel',
+      '.tsc-server',
+      'test-results',
+      'playwright-report',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strict,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { ActionPlanSchema, IncidentAnalysisSchema } from './analysisResult';
-import { LanguageSchema } from './incidentInput';
+import { ActionPlanSchema, IncidentAnalysisSchema } from './analysisResult.js';
+import { LanguageSchema } from './incidentInput.js';
 
 /** Structured, shareable incident report stored locally on this device only. */
 export const IncidentReportSchema = z.object({

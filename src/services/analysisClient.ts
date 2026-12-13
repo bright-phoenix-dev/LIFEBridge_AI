@@ -1,9 +1,9 @@
-import type { IncidentInput } from '../schemas/incidentInput';
+import type { IncidentInput } from '../schemas/incidentInput.js';
 import {
   AnalyzeSuccessResponseSchema,
   type AnalyzeSuccessResponse,
   type IncidentCategory,
-} from '../schemas/analysisResult';
+} from '../schemas/analysisResult.js';
 
 /** Result returned to the UI: either verified AI output or deterministic fallback trigger. */
 export type AnalysisClientResult =

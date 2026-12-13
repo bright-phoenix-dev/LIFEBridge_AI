@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { RESOURCE_DIRECTORY } from '../../src/data/resources';
-import { IncidentCategorySchema, ResourceTypeSchema } from '../../src/schemas/analysisResult';
-import { buildMapSearchUrl, resolveResources } from '../../src/services/resourceMapper';
+import { RESOURCE_DIRECTORY } from '../../src/data/resources.js';
+import { IncidentCategorySchema, ResourceTypeSchema } from '../../src/schemas/analysisResult.js';
+import { buildMapSearchUrl, resolveResources } from '../../src/services/resourceMapper.js';
 
 const ALLOWED_SEED_NUMBERS = new Set(['112', '100', '101', '102', '108', '1098', '1091']);
 

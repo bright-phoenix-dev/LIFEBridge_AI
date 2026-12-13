@@ -1,21 +1,21 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { AnalysisResultsView } from './components/AnalysisResultsView';
-import { ResourceList } from './components/ResourceList';
-import { ResultsSkeleton } from './components/ResultsSkeleton';
-import { SmartInputForm } from './components/SmartInputForm';
-import { I18nProvider, useI18n } from './i18n';
-import type { AnalyzeSuccessResponse } from './schemas/analysisResult';
-import type { IncidentInput } from './schemas/incidentInput';
-import type { IncidentReport } from './schemas/incidentReport';
-import { AnalysisClient, type AnalysisClientResult } from './services/analysisClient';
-import { buildIncidentReport } from './services/reportBuilder';
-import { deleteAllDeviceData, listLocalReports, saveLocalReport } from './services/storageIdb';
+import { AnalysisResultsView } from './components/AnalysisResultsView.js';
+import { ResourceList } from './components/ResourceList.js';
+import { ResultsSkeleton } from './components/ResultsSkeleton.js';
+import { SmartInputForm } from './components/SmartInputForm.js';
+import { I18nProvider, useI18n } from './i18n/index.js';
+import type { AnalyzeSuccessResponse } from './schemas/analysisResult.js';
+import type { IncidentInput } from './schemas/incidentInput.js';
+import type { IncidentReport } from './schemas/incidentReport.js';
+import { AnalysisClient, type AnalysisClientResult } from './services/analysisClient.js';
+import { buildIncidentReport } from './services/reportBuilder.js';
+import { deleteAllDeviceData, listLocalReports, saveLocalReport } from './services/storageIdb.js';
 
 const ReportExportPanel = lazy(() =>
-  import('./components/ReportExportPanel').then((m) => ({ default: m.ReportExportPanel })),
+  import('./components/ReportExportPanel.js').then((m) => ({ default: m.ReportExportPanel })),
 );
 const SavedReportsList = lazy(() =>
-  import('./components/SavedReportsList').then((m) => ({ default: m.SavedReportsList })),
+  import('./components/SavedReportsList.js').then((m) => ({ default: m.SavedReportsList })),
 );
 
 function SahayakShell() {

@@ -1,4 +1,4 @@
-import type { CoarseCoordsSchema } from '../schemas/incidentInput';
+import type { CoarseCoordsSchema } from '../schemas/incidentInput.js';
 import type { z } from 'zod';
 
 /** Coarse coordinates rounded to 2 decimal places (~1.1 km). */

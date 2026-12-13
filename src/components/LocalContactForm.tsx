@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { useI18n } from '../i18n';
-import { LocalContactSchema, type LocalContact } from '../services/localContactsStorage';
+import { useI18n } from '../i18n/index.js';
+import { LocalContactSchema, type LocalContact } from '../services/localContactsStorage.js';
 
 interface LocalContactFormProps {
   onAdd: (contact: LocalContact) => void;

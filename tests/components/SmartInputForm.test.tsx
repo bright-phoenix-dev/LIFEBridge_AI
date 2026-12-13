@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { describe, expect, it, vi } from 'vitest';
-import { SmartInputForm } from '../../src/components/SmartInputForm';
-import { I18nProvider } from '../../src/i18n';
+import { SmartInputForm } from '../../src/components/SmartInputForm.js';
+import { I18nProvider } from '../../src/i18n/index.js';
 
 describe('SmartInputForm', () => {
   it('toggles English and Hindi and updates <html lang>', () => {

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildIncidentReport, formatReportPlainText } from '../../src/services/reportBuilder';
+import { buildIncidentReport, formatReportPlainText } from '../../src/services/reportBuilder.js';
 import {
   deleteAllDeviceData,
   listLocalReports,
   saveLocalReport,
-} from '../../src/services/storageIdb';
-import type { IncidentInput } from '../../src/schemas/incidentInput';
+} from '../../src/services/storageIdb.js';
+import type { IncidentInput } from '../../src/schemas/incidentInput.js';
 
 const SAMPLE_INPUT: IncidentInput = {
   text: 'Water rising near bridge',

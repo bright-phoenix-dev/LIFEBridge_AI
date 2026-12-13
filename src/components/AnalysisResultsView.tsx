@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useI18n } from '../i18n';
-import type { AnalyzeSuccessResponse } from '../schemas/analysisResult';
-import { ActionPlanChecklist } from './ActionPlanChecklist';
-import { ResourceList } from './ResourceList';
+import { useI18n } from '../i18n/index.js';
+import type { AnalyzeSuccessResponse } from '../schemas/analysisResult.js';
+import { ActionPlanChecklist } from './ActionPlanChecklist.js';
+import { ResourceList } from './ResourceList.js';
 
 interface AnalysisResultsViewProps {
   result: AnalyzeSuccessResponse;

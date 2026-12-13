@@ -1,8 +1,9 @@
-import { IncidentInputSchema } from '../src/schemas/incidentInput';
-import type { AnalyzeSuccessResponse } from '../src/schemas/analysisResult';
-import { mapToSafeError, SafeApiError } from '../src/server/errorMapper';
-import { analyzeWithGemini, DEFAULT_GEMINI_TIMEOUT_MS } from '../src/server/geminiService';
-import { analyzeRateLimiter, type SlidingWindowRateLimiter } from '../src/server/rateLimiter';
+import type { AnalyzeSuccessResponse } from '../src/schemas/analysisResult.js';
+import { IncidentInputSchema } from '../src/schemas/incidentInput.js';
+import { mapToSafeError, SafeApiError } from '../src/server/errorMapper.js';
+import { analyzeWithGemini, DEFAULT_GEMINI_TIMEOUT_MS } from '../src/server/geminiService.js';
+import { resolveGeminiModel } from '../src/server/modelConfig.js';
+import { analyzeRateLimiter, type SlidingWindowRateLimiter } from '../src/server/rateLimiter.js';
 
 /** Serverless maxDuration configuration (must exceed Gemini timeout). */
 export const config = { maxDuration: 25 };
@@ -88,7 +89,7 @@ export async function handleAnalyzeRequest(
 
   const env = deps.env ?? process.env;
   const apiKey = env.GEMINI_API_KEY ?? '';
-  const model = env.GEMINI_MODEL ?? 'gemini-2.5-flash';
+  const model = resolveGeminiModel(env);
 
   try {
     const payload = await analyzeWithGemini(parsedInput.data, {

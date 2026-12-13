@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useI18n } from '../i18n';
-import type { Language } from '../schemas/incidentInput';
-import type { IncidentReport } from '../schemas/incidentReport';
-import { downloadReportJson, formatReportPlainText } from '../services/reportBuilder';
+import { useI18n } from '../i18n/index.js';
+import type { Language } from '../schemas/incidentInput.js';
+import type { IncidentReport } from '../schemas/incidentReport.js';
+import { downloadReportJson, formatReportPlainText } from '../services/reportBuilder.js';
 
 interface ReportExportPanelProps {
   report: IncidentReport;

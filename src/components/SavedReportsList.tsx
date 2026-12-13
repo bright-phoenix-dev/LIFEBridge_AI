@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useI18n } from '../i18n';
-import type { IncidentReport } from '../schemas/incidentReport';
+import { useI18n } from '../i18n/index.js';
+import type { IncidentReport } from '../schemas/incidentReport.js';
 
 interface SavedReportsListProps {
   reports: readonly IncidentReport[];

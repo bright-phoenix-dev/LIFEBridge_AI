@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Language } from '../schemas/incidentInput';
-import { en, type TranslationDict } from './en';
-import { hi } from './hi';
+import type { Language } from '../schemas/incidentInput.js';
+import { en, type TranslationDict } from './en.js';
+import { hi } from './hi.js';
 
 const DICTS: Record<Language, TranslationDict> = { en, hi };
 

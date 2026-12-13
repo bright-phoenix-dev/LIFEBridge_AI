@@ -1,4 +1,4 @@
-import type { AnalyzeErrorResponse } from '../schemas/analysisResult';
+import type { AnalyzeErrorResponse } from '../schemas/analysisResult.js';
 
 /** Typed server error carrying an HTTP status and safe public code. */
 export class SafeApiError extends Error {

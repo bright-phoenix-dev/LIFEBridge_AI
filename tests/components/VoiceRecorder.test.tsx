@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { VoiceRecorder } from '../../src/components/VoiceRecorder';
-import { I18nProvider } from '../../src/i18n';
+import { VoiceRecorder } from '../../src/components/VoiceRecorder.js';
+import { I18nProvider } from '../../src/i18n/index.js';
 
 class FakeMediaRecorder {
   public static isTypeSupported = () => true;

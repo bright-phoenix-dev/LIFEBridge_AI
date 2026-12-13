@@ -1,4 +1,4 @@
-import type { TranslationDict } from './en';
+import type { TranslationDict } from './en.js';
 
 /** Hindi (Devanagari) UI strings written in plain, everyday Hindi. */
 export const hi: TranslationDict = {

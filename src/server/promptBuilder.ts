@@ -1,4 +1,4 @@
-import type { IncidentInput } from '../schemas/incidentInput';
+import type { IncidentInput } from '../schemas/incidentInput.js';
 
 /** Compact system prompt enforcing all Sahayak safety and formatting rules. */
 export const SYSTEM_PROMPT = [

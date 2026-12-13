@@ -1,4 +1,7 @@
-import { GeminiAnalysisPayloadSchema, type GeminiAnalysisPayload } from '../schemas/analysisResult';
+import {
+  GeminiAnalysisPayloadSchema,
+  type GeminiAnalysisPayload,
+} from '../schemas/analysisResult.js';
 
 /**
  * Matches Indian/international phone numbers, toll-free numbers (1800-...),

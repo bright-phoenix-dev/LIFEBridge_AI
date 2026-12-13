@@ -1,4 +1,4 @@
-import type { AxeMatchers } from 'vitest-axe/matchers';
+import type { AxeMatchers } from 'vitest-axe/matchers.js';
 
 declare module 'vitest' {
   interface Assertion {

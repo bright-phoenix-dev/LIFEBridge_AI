@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LanguageSchema } from './incidentInput';
+import { LanguageSchema } from './incidentInput.js';
 
 /** Allowed incident categories aligned with the deterministic fallback guides. */
 export const IncidentCategorySchema = z.enum([

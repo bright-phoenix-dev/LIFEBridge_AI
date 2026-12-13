@@ -1,6 +1,6 @@
-import type { ActionPlan, IncidentAnalysis } from '../schemas/analysisResult';
-import type { IncidentInput, Language } from '../schemas/incidentInput';
-import { IncidentReportSchema, type IncidentReport } from '../schemas/incidentReport';
+import type { ActionPlan, IncidentAnalysis } from '../schemas/analysisResult.js';
+import type { IncidentInput, Language } from '../schemas/incidentInput.js';
+import { IncidentReportSchema, type IncidentReport } from '../schemas/incidentReport.js';
 
 export interface BuildReportArgs {
   input: IncidentInput;

@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handleAnalyzeRequest, type HandlerResponse } from '../../api/analyze';
+import { handleAnalyzeRequest, type HandlerResponse } from '../../api/analyze.js';
 import type {
   AnalyzeSuccessResponse,
   GeminiAnalysisPayload,
-} from '../../src/schemas/analysisResult';
-import { SlidingWindowRateLimiter } from '../../src/server/rateLimiter';
-import { evaluateGoldenRules, type GoldenScenario } from './evaluator';
-import { GOLDEN_SCENARIOS } from './scenarios';
+} from '../../src/schemas/analysisResult.js';
+import { DEFAULT_GEMINI_MODEL } from '../../src/server/modelConfig.js';
+import { SlidingWindowRateLimiter } from '../../src/server/rateLimiter.js';
+import { evaluateGoldenRules, type GoldenScenario } from './evaluator.js';
+import { GOLDEN_SCENARIOS } from './scenarios.js';
 
 function buildRuntimeFakeSecret(): string {
   return ['ci', 'mock', 'key', Date.now().toString(36)].join('-');
@@ -113,7 +114,7 @@ describe('Golden scenario suite (12 scenarios, mocked Gemini)', () => {
           rateLimiter: new SlidingWindowRateLimiter({ maxPerIp: 50, maxGlobal: 100 }),
           env: {
             GEMINI_API_KEY: buildRuntimeFakeSecret(),
-            GEMINI_MODEL: 'gemini-2.5-flash',
+            GEMINI_MODEL: DEFAULT_GEMINI_MODEL,
           },
         },
       );

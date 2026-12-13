@@ -1,4 +1,4 @@
-import { useI18n } from '../i18n';
+import { useI18n } from '../i18n/index.js';
 
 /**
  * Reserved-height loading skeleton matching the results layout so the page

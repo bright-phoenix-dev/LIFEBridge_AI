@@ -2,7 +2,7 @@ import {
   MAX_IMAGE_BASE64_LENGTH,
   MAX_IMAGE_DIMENSION,
   type ProcessedImage,
-} from '../schemas/incidentInput';
+} from '../schemas/incidentInput.js';
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_RAW_FILE_BYTES = 10 * 1024 * 1024; // 10 MB raw upload guard

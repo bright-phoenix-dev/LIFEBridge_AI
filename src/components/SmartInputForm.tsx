@@ -1,15 +1,15 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { detectResponseLanguage, formatMessage, useI18n } from '../i18n';
-import { ImageProcessError, processImageFile } from '../pipeline/imageProcessor';
-import { requestCoarseLocation, type CoarseCoords } from '../pipeline/locationUtils';
+import { detectResponseLanguage, formatMessage, useI18n } from '../i18n/index.js';
+import { ImageProcessError, processImageFile } from '../pipeline/imageProcessor.js';
+import { requestCoarseLocation, type CoarseCoords } from '../pipeline/locationUtils.js';
 import {
   IncidentInputSchema,
   MAX_IMAGES,
   type IncidentInput,
   type ProcessedImage,
   type RecordedAudio,
-} from '../schemas/incidentInput';
-import { VoiceRecorder } from './VoiceRecorder';
+} from '../schemas/incidentInput.js';
+import { VoiceRecorder } from './VoiceRecorder.js';
 
 interface SmartInputFormProps {
   onSubmitReport: (input: IncidentInput) => void | Promise<void>;

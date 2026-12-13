@@ -1,5 +1,5 @@
-import { useI18n } from '../i18n';
-import type { ActionPlan } from '../schemas/analysisResult';
+import { useI18n } from '../i18n/index.js';
+import type { ActionPlan } from '../schemas/analysisResult.js';
 
 interface ActionPlanChecklistProps {
   actionPlan: ActionPlan;

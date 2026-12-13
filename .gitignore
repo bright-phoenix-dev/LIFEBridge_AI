@@ -3,5 +3,6 @@ dist
 coverage
 .env
 .vercel
+.tsc-server
 test-results
 playwright-report

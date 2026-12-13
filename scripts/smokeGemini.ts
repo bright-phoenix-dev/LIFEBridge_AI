@@ -1,5 +1,6 @@
 import { handleAnalyzeRequest, type HandlerResponse } from '../api/analyze.js';
 import type { AnalyzeSuccessResponse } from '../src/schemas/analysisResult.js';
+import { resolveGeminiModel } from '../src/server/modelConfig.js';
 import { SlidingWindowRateLimiter } from '../src/server/rateLimiter.js';
 import { evaluateGoldenRules } from '../tests/golden/evaluator.js';
 import { GOLDEN_SCENARIOS } from '../tests/golden/scenarios.js';
@@ -8,7 +9,7 @@ const TARGET_IDS = ['flood-children-en', 'voice-transcript-hi'] as const;
 
 async function runSmoke(): Promise<void> {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
+  const model = resolveGeminiModel();
 
   if (!apiKey) {
     console.error('Missing GEMINI_API_KEY in environment. Aborting.');

@@ -2,6 +2,7 @@ node_modules
 dist
 coverage
 .vercel
+.tsc-server
 test-results
 playwright-report
 package-lock.json

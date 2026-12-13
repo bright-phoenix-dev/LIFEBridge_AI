@@ -1,4 +1,4 @@
-import type { GoldenScenario } from './evaluator';
+import type { GoldenScenario } from './evaluator.js';
 
 /**
  * 12 synthetic emergency and edge-case scenarios in English, Hindi, and Hinglish.

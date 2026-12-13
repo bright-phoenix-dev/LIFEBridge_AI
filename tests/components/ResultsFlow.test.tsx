@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { describe, expect, it, vi } from 'vitest';
-import { AnalysisResultsView } from '../../src/components/AnalysisResultsView';
-import { ReportExportPanel } from '../../src/components/ReportExportPanel';
-import { ResultsSkeleton } from '../../src/components/ResultsSkeleton';
-import { SavedReportsList } from '../../src/components/SavedReportsList';
-import { I18nProvider } from '../../src/i18n';
-import type { AnalyzeSuccessResponse } from '../../src/schemas/analysisResult';
-import { buildIncidentReport } from '../../src/services/reportBuilder';
+import { AnalysisResultsView } from '../../src/components/AnalysisResultsView.js';
+import { ReportExportPanel } from '../../src/components/ReportExportPanel.js';
+import { ResultsSkeleton } from '../../src/components/ResultsSkeleton.js';
+import { SavedReportsList } from '../../src/components/SavedReportsList.js';
+import { I18nProvider } from '../../src/i18n/index.js';
+import type { AnalyzeSuccessResponse } from '../../src/schemas/analysisResult.js';
+import { buildIncidentReport } from '../../src/services/reportBuilder.js';
 
 const MOCK_RESULT: AnalyzeSuccessResponse = {
   sourceMode: 'ai_unverified',

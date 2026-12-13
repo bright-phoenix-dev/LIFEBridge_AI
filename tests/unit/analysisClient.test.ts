@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AnalysisClient } from '../../src/services/analysisClient';
-import type { IncidentInput } from '../../src/schemas/incidentInput';
+import { AnalysisClient } from '../../src/services/analysisClient.js';
+import type { IncidentInput } from '../../src/schemas/incidentInput.js';
 
 const SAMPLE_INPUT: IncidentInput = {
   text: 'Smoke coming from kitchen meter box',

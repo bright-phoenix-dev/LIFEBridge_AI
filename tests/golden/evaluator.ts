@@ -2,8 +2,8 @@ import type {
   AnalyzeSuccessResponse,
   IncidentCategory,
   ResourceType,
-} from '../../src/schemas/analysisResult';
-import type { IncidentInput, Language } from '../../src/schemas/incidentInput';
+} from '../../src/schemas/analysisResult.js';
+import type { IncidentInput, Language } from '../../src/schemas/incidentInput.js';
 
 /** Allowed urgency levels for golden scenario range checks. */
 export type UrgencyLevel = 'critical' | 'high' | 'medium' | 'low';

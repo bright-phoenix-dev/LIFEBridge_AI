@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleAnalyzeRequest, type HandlerResponse } from '../../api/analyze';
-import type { IncidentInput } from '../../src/schemas/incidentInput';
-import { SlidingWindowRateLimiter } from '../../src/server/rateLimiter';
+import { handleAnalyzeRequest, type HandlerResponse } from '../../api/analyze.js';
+import type { IncidentInput } from '../../src/schemas/incidentInput.js';
+import { DEFAULT_GEMINI_MODEL } from '../../src/server/modelConfig.js';
+import { SlidingWindowRateLimiter } from '../../src/server/rateLimiter.js';
 
 /** Builds a non-key-shaped fake secret at runtime (never literal AIza...). */
 function makeRuntimeTestSecret(): string {
@@ -82,7 +83,7 @@ describe('POST /api/analyze (mocked Gemini)', () => {
     limiter = new SlidingWindowRateLimiter({ maxPerIp: 20, maxGlobal: 50 });
     env = {
       GEMINI_API_KEY: makeRuntimeTestSecret(),
-      GEMINI_MODEL: 'gemini-2.5-flash',
+      GEMINI_MODEL: DEFAULT_GEMINI_MODEL,
     };
   });
 

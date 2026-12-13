@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { pickLocalized, RESOURCE_DIRECTORY, type ResourceEntry } from '../data/resources';
-import { useI18n } from '../i18n';
-import type { IncidentCategory, ResourceType } from '../schemas/analysisResult';
+import { pickLocalized, RESOURCE_DIRECTORY, type ResourceEntry } from '../data/resources.js';
+import { useI18n } from '../i18n/index.js';
+import type { IncidentCategory, ResourceType } from '../schemas/analysisResult.js';
 import {
   loadLocalContacts,
   saveLocalContacts,
   type LocalContact,
-} from '../services/localContactsStorage';
-import { buildMapSearchUrl, resolveResources } from '../services/resourceMapper';
-import { LocalContactForm } from './LocalContactForm';
+} from '../services/localContactsStorage.js';
+import { buildMapSearchUrl, resolveResources } from '../services/resourceMapper.js';
+import { LocalContactForm } from './LocalContactForm.js';
 
 interface ResourceListProps {
   category: IncidentCategory;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { detectResponseLanguage } from '../../src/i18n';
-import { roundToCoarseCoords } from '../../src/pipeline/locationUtils';
-import { IncidentInputSchema } from '../../src/schemas/incidentInput';
+import { detectResponseLanguage } from '../../src/i18n/index.js';
+import { roundToCoarseCoords } from '../../src/pipeline/locationUtils.js';
+import { IncidentInputSchema } from '../../src/schemas/incidentInput.js';
 
 describe('IncidentInputSchema & language detection', () => {
   it('rejects completely empty submissions', () => {
