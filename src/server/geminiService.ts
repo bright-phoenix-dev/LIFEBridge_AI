@@ -1,0 +1,143 @@
+import type { IncidentInput } from '../schemas/incidentInput';
+import type { GeminiAnalysisPayload } from '../schemas/analysisResult';
+import { SafeApiError } from './errorMapper';
+import { sanitizeAndValidateOutput } from './outputSanitizer';
+import { buildUserTextBlock, GEMINI_RESPONSE_SCHEMA, SYSTEM_PROMPT } from './promptBuilder';
+
+/** Default timeout kept safely below a 25s serverless `maxDuration`. */
+export const DEFAULT_GEMINI_TIMEOUT_MS = 19_000;
+const MAX_OUTPUT_TOKENS = 1400;
+
+interface GeminiPart {
+  text?: string;
+  inlineData?: { mimeType: string; data: string };
+}
+
+interface GeminiCandidateResponse {
+  candidates?: Array<{
+    content?: { parts?: Array<{ text?: string }> };
+    finishReason?: string;
+  }>;
+}
+
+export interface GeminiCallOptions {
+  apiKey: string;
+  model: string;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+function buildMultimodalParts(input: IncidentInput): GeminiPart[] {
+  const parts: GeminiPart[] = [{ text: buildUserTextBlock(input) }];
+  for (const img of input.images) {
+    parts.push({ inlineData: { mimeType: img.mimeType, data: img.dataBase64 } });
+  }
+  if (input.audio) {
+    parts.push({
+      inlineData: {
+        mimeType: input.audio.mimeType,
+        data: input.audio.dataBase64,
+      },
+    });
+  }
+  return parts;
+}
+
+function buildGenerationConfig(model: string): Record<string, unknown> {
+  const base: Record<string, unknown> = {
+    responseMimeType: 'application/json',
+    responseSchema: GEMINI_RESPONSE_SCHEMA,
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    temperature: 0.2,
+  };
+  if (/gemini-2\.5/i.test(model)) {
+    base.thinkingConfig = { thinkingBudget: 0 };
+  }
+  return base;
+}
+
+function mapHttpStatus(status: number): SafeApiError {
+  if (status === 401 || status === 403) return new SafeApiError(401, 'UNAUTHORIZED');
+  if (status === 404) return new SafeApiError(404, 'MODEL_UNAVAILABLE');
+  if (status === 429) return new SafeApiError(429, 'RATE_LIMITED');
+  return new SafeApiError(502, 'BAD_AI_OUTPUT');
+}
+
+async function invokeGeminiOnce(
+  input: IncidentInput,
+  options: GeminiCallOptions,
+  signal: AbortSignal,
+): Promise<string> {
+  const fetcher = options.fetchImpl ?? fetch;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    options.model,
+  )}:generateContent`;
+
+  const response = await fetcher(endpoint, {
+    method: 'POST',
+    signal,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': options.apiKey,
+    },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: 'user', parts: buildMultimodalParts(input) }],
+      generationConfig: buildGenerationConfig(options.model),
+    }),
+  });
+
+  if (!response.ok) {
+    throw mapHttpStatus(response.status);
+  }
+
+  const data = (await response.json()) as GeminiCandidateResponse;
+  const candidate = data.candidates?.[0];
+  const rawText = candidate?.content?.parts?.[0]?.text;
+
+  if (!rawText || candidate?.finishReason === 'MAX_TOKENS') {
+    throw new SafeApiError(502, 'BAD_AI_OUTPUT');
+  }
+  return rawText;
+}
+
+/**
+ * Single AI service calling Gemini with text, images, and audio in one request.
+ * Retries once on malformed JSON/schema failure, enforces a timeout under
+ * `maxDuration`, and sanitizes/validates the response before returning.
+ */
+export async function analyzeWithGemini(
+  input: IncidentInput,
+  options: GeminiCallOptions,
+): Promise<GeminiAnalysisPayload> {
+  if (!options.apiKey) {
+    throw new SafeApiError(401, 'UNAUTHORIZED');
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? DEFAULT_GEMINI_TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const rawText = await invokeGeminiOnce(input, options, controller.signal);
+      try {
+        const parsed: unknown = JSON.parse(rawText);
+        return sanitizeAndValidateOutput(parsed);
+      } catch {
+        if (attempt === 1) {
+          throw new SafeApiError(502, 'BAD_AI_OUTPUT');
+        }
+      }
+    }
+    throw new SafeApiError(502, 'BAD_AI_OUTPUT');
+  } catch (err) {
+    if (err instanceof SafeApiError) throw err;
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new SafeApiError(504, 'TIMEOUT');
+    }
+    throw new SafeApiError(502, 'BAD_AI_OUTPUT');
+  } finally {
+    clearTimeout(timer);
+  }
+}
