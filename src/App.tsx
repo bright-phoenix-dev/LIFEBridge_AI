@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AnalysisResultsView } from './components/AnalysisResultsView.js';
-import { ResourceList } from './components/ResourceList.js';
+import { DeterministicFallback } from './components/DeterministicFallback.js';
 import { ResultsSkeleton } from './components/ResultsSkeleton.js';
 import { SmartInputForm } from './components/SmartInputForm.js';
 import { I18nProvider, useI18n } from './i18n/index.js';
@@ -18,6 +18,11 @@ const SavedReportsList = lazy(() =>
   import('./components/SavedReportsList.js').then((m) => ({ default: m.SavedReportsList })),
 );
 
+const GUIDE_TOGGLE_LABEL = {
+  en: { open: 'Offline / Quick Guide (No AI)', close: 'Hide Offline Quick Guide' },
+  hi: { open: 'ऑफ़लाइन त्वरित गाइड (बिना AI)', close: 'ऑफ़लाइन गाइड बंद करें' },
+} as const;
+
 function SahayakShell() {
   const { language, t } = useI18n();
   const client = useMemo(() => new AnalysisClient(), []);
@@ -29,6 +34,7 @@ function SahayakShell() {
   const [hasUsedFollowUp, setHasUsedFollowUp] = useState(false);
   const [checkedActions, setCheckedActions] = useState<string[]>([]);
   const [savedReports, setSavedReports] = useState<IncidentReport[]>([]);
+  const [manualOfflineOpen, setManualOfflineOpen] = useState(false);
 
   useEffect(() => {
     void listLocalReports().then(setSavedReports);
@@ -36,12 +42,12 @@ function SahayakShell() {
 
   const handleAnalyze = async (input: IncidentInput) => {
     setIsLoading(true);
+    setManualOfflineOpen(false);
     setLastInput(input);
     setCheckedActions([]);
     setHasUsedFollowUp(false);
     try {
-      const res = await client.analyze(input);
-      setOutcome(res);
+      setOutcome(await client.analyze(input));
     } finally {
       setIsLoading(false);
     }
@@ -101,6 +107,7 @@ function SahayakShell() {
       analysis: report.analysis,
       actionPlan: report.actionPlan,
     };
+    setManualOfflineOpen(false);
     setLastInput({
       text: report.what,
       images: [],
@@ -113,8 +120,23 @@ function SahayakShell() {
     setOutcome({ kind: 'ai', data: restored, fromCache: true });
   };
 
+  const showOfflineGuide = manualOfflineOpen || (!isLoading && outcome?.kind === 'fallback');
+
   return (
     <div className="app-shell">
+      <nav className="container no-print" aria-label="Quick guide navigation">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          aria-expanded={showOfflineGuide}
+          onClick={() => setManualOfflineOpen((prev) => !prev)}
+        >
+          {showOfflineGuide
+            ? GUIDE_TOGGLE_LABEL[language].close
+            : GUIDE_TOGGLE_LABEL[language].open}
+        </button>
+      </nav>
+
       <SmartInputForm onSubmitReport={handleAnalyze} isSubmitting={isLoading} />
 
       {isLoading && (
@@ -123,7 +145,7 @@ function SahayakShell() {
         </section>
       )}
 
-      {!isLoading && outcome?.kind === 'ai' && (
+      {!isLoading && outcome?.kind === 'ai' && !manualOfflineOpen && (
         <section className="container" aria-label="Analysis results">
           <AnalysisResultsView
             result={outcome.data}
@@ -142,16 +164,14 @@ function SahayakShell() {
         </section>
       )}
 
-      {!isLoading && outcome?.kind === 'fallback' && (
+      {showOfflineGuide && (
         <section className="container" aria-label="Offline safety checklist">
-          <div className="emergency-strip" role="alert">
-            <p>{outcome.reasonMessage}</p>
-            <a href="tel:112" className="btn btn-danger">
-              {t.call112}
-            </a>
-          </div>
-          <ResourceList
-            category={outcome.suggestedCategory}
+          <DeterministicFallback
+            key={outcome?.kind === 'fallback' ? `fb-${outcome.suggestedCategory}` : 'manual'}
+            initialCategory={
+              outcome?.kind === 'fallback' ? outcome.suggestedCategory : 'public_safety'
+            }
+            reasonMessage={outcome?.kind === 'fallback' ? outcome.reasonMessage : undefined}
             placeName={lastInput?.location?.placeName}
           />
         </section>

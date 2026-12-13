@@ -25,6 +25,9 @@ const COPY = {
   en: {
     resultsHeading: 'Situation analysis results',
     call112Banner: 'Urgent situation detected. Call 112 now if anyone is in danger.',
+    call112Calm: 'Emergency helpline: call 112 if anyone is in danger.',
+    call112VerifyNote:
+      '112 is India’s national emergency number. Confirm local directory entries on official sources before relying on them.',
     call112Btn: 'Call 112 now',
     confidence: 'Confidence',
     summary: 'Situation summary',
@@ -39,6 +42,9 @@ const COPY = {
   hi: {
     resultsHeading: 'स्थिति विश्लेषण परिणाम',
     call112Banner: 'गंभीर स्थिति का संकेत। यदि किसी को खतरा है तो अभी 112 पर कॉल करें।',
+    call112Calm: 'आपातकालीन हेल्पलाइन: किसी को खतरा हो तो 112 पर कॉल करें।',
+    call112VerifyNote:
+      '112 भारत का राष्ट्रीय आपातकालीन नंबर है। अन्य संपर्कों का उपयोग करने से पहले आधिकारिक स्रोत पर पुष्टि करें।',
     call112Btn: 'अभी 112 पर कॉल करें',
     confidence: 'विश्वास स्तर',
     summary: 'स्थिति का सारांश',
@@ -96,17 +102,20 @@ export function AnalysisResultsView({
         {c.resultsHeading}
       </h2>
 
-      {/* 1. Call 112 banner (critical or high urgency) + mandatory disclaimer */}
-      {showCall112 && (
-        <section className="call-112-banner" role="alert">
-          <p>
-            <strong>{c.call112Banner}</strong>
-          </p>
-          <a href="tel:112" className="btn btn-danger">
-            {c.call112Btn}
-          </a>
-        </section>
-      )}
+      {/* 1. Always-visible Call 112 CTA (urgent alert for critical/high, calm strip otherwise) + verify note */}
+      <section
+        className={showCall112 ? 'call-112-banner' : 'emergency-strip'}
+        role={showCall112 ? 'alert' : undefined}
+        aria-label={c.call112Btn}
+      >
+        <p>
+          <strong>{showCall112 ? c.call112Banner : c.call112Calm}</strong>
+        </p>
+        <a href="tel:112" className="btn btn-danger">
+          {c.call112Btn}
+        </a>
+        <p className="resource-meta">{c.call112VerifyNote}</p>
+      </section>
       <p className="disclaimer-line">{result.disclaimer}</p>
 
       {/* 2. Urgency level with icon, text, and reasoning (never colour alone) */}

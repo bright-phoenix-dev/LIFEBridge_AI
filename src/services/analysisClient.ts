@@ -52,7 +52,7 @@ export class AnalysisClient {
   private readonly endpoint: string;
 
   public constructor(options: { fetchImpl?: typeof fetch; endpoint?: string } = {}) {
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
     this.endpoint = options.endpoint ?? '/api/analyze';
   }
 

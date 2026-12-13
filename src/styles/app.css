@@ -55,6 +55,10 @@ body {
   color: var(--text);
 }
 
+a {
+  color: var(--primary);
+}
+
 .container {
   max-width: 640px;
   margin: 0 auto;

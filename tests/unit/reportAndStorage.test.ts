@@ -69,6 +69,8 @@ describe('reportBuilder & local storage', () => {
     await saveLocalReport(report);
     const saved = await listLocalReports();
     expect(saved.some((r) => r.id === report.id)).toBe(true);
+    expect('images' in (saved[0] ?? {})).toBe(false);
+    expect('audio' in (saved[0] ?? {})).toBe(false);
 
     await deleteAllDeviceData();
     const afterDelete = await listLocalReports();

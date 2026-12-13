@@ -69,4 +69,26 @@ describe('AnalysisClient', () => {
       expect(res.reasonMessage).toContain('offline safety checklist');
     }
   });
+
+  it('deduplicates concurrent in-flight calls and debounces rapid repeat clicks', async () => {
+    let resolveFetch: ((value: Response) => void) | undefined;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+    const client = new AnalysisClient({ fetchImpl: fetchMock });
+
+    const p1 = client.analyze(SAMPLE_INPUT, 1000);
+    const p2 = client.analyze(SAMPLE_INPUT, 1050);
+    const p3 = client.analyze({ ...SAMPLE_INPUT, text: 'Slightly edited rapid click' }, 1200);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    resolveFetch?.(new Response(JSON.stringify(VALID_SERVER_RESPONSE), { status: 200 }));
+
+    const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
+    expect(r1).toEqual(r2);
+    expect(r3).toEqual(r1);
+  });
 });
