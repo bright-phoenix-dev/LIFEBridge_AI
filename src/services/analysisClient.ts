@@ -18,7 +18,7 @@ const DEBOUNCE_WINDOW_MS = 800;
 const CLIENT_TIMEOUT_MS = 22_000;
 
 /** Creates a deterministic fingerprint for identical-request caching. */
-export function buildRequestFingerprint(input: IncidentInput): string {
+function buildRequestFingerprint(input: IncidentInput): string {
   const imageSig = input.images.map((i) => `${i.sizeBytes}:${i.dataBase64.slice(0, 32)}`).join('|');
   const audioSig = input.audio
     ? `${input.audio.durationSec}:${input.audio.dataBase64.slice(0, 32)}`

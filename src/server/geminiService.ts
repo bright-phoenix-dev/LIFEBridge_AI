@@ -11,9 +11,6 @@ export const FUNCTION_MAX_DURATION_SEC = 25;
 /** Minimum headroom kept below `maxDuration` so 504 + fallback reach the client. */
 export const TIMEOUT_HEADROOM_MS = 4_000;
 
-/** Maximum safe Gemini timeout (at least 4s below `maxDuration`). */
-export const MAX_SAFE_GEMINI_TIMEOUT_MS = FUNCTION_MAX_DURATION_SEC * 1000 - TIMEOUT_HEADROOM_MS;
-
 /** Default timeout kept safely below a 25s serverless `maxDuration` (6s headroom). */
 export const DEFAULT_GEMINI_TIMEOUT_MS = 19_000;
 const MAX_OUTPUT_TOKENS = 1400;

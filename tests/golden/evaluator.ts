@@ -6,7 +6,7 @@ import type {
 import type { IncidentInput, Language } from '../../src/schemas/incidentInput.js';
 
 /** Allowed urgency levels for golden scenario range checks. */
-export type UrgencyLevel = 'critical' | 'high' | 'medium' | 'low';
+type UrgencyLevel = 'critical' | 'high' | 'medium' | 'low';
 
 /** Rule constraints an analysis response must satisfy for a golden scenario. */
 export interface GoldenScenarioRules {

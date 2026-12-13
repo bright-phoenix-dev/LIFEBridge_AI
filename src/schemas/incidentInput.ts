@@ -28,7 +28,7 @@ export const CoarseCoordsSchema = z.object({
 });
 
 /** Optional user-supplied location (typed place name or coarse coords). */
-export const OptionalLocationSchema = z
+const OptionalLocationSchema = z
   .object({
     placeName: z.string().trim().max(120).optional(),
     coords: CoarseCoordsSchema.optional(),
@@ -39,7 +39,7 @@ export const OptionalLocationSchema = z
   );
 
 /** A single EXIF-stripped, downscaled JPEG image. */
-export const ProcessedImageSchema = z.object({
+const ProcessedImageSchema = z.object({
   id: z.string().min(1).max(64),
   mimeType: z.literal('image/jpeg'),
   dataBase64: z.string().min(1).max(MAX_IMAGE_BASE64_LENGTH),
@@ -52,7 +52,7 @@ export const ProcessedImageSchema = z.object({
 export type ProcessedImage = z.infer<typeof ProcessedImageSchema>;
 
 /** Recorded browser voice note payload. */
-export const RecordedAudioSchema = z.object({
+const RecordedAudioSchema = z.object({
   mimeType: z.enum(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg']),
   dataBase64: z.string().min(1).max(MAX_AUDIO_BASE64_LENGTH),
   durationSec: z.number().min(1).max(MAX_AUDIO_SECONDS),

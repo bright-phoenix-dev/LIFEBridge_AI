@@ -35,7 +35,7 @@ export const ResourceTypeSchema = z.enum([
 export type ResourceType = z.infer<typeof ResourceTypeSchema>;
 
 /** Urgency classification with reasoning and 0–1 confidence score. */
-export const UrgencySchema = z.object({
+const UrgencySchema = z.object({
   level: z.enum(['critical', 'high', 'medium', 'low']),
   reasoning: z.string().trim().min(1).max(240),
   confidence: z.number().min(0).max(1),

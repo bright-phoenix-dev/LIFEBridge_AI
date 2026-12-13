@@ -2,7 +2,7 @@ import { RESOURCE_DIRECTORY, type ResourceEntry } from '../data/resources.js';
 import type { IncidentCategory, ResourceType } from '../schemas/analysisResult.js';
 
 /** Maps every incident category to curated resource types. */
-export const CATEGORY_TO_RESOURCE_TYPES: Record<IncidentCategory, readonly ResourceType[]> = {
+const CATEGORY_TO_RESOURCE_TYPES: Record<IncidentCategory, readonly ResourceType[]> = {
   flood: ['emergency_112', 'disaster_management', 'ambulance'],
   accident: ['emergency_112', 'ambulance', 'police'],
   medical: ['emergency_112', 'ambulance'],
